@@ -1,0 +1,9 @@
+[
+    {
+        "id": 1,
+        "title": "do laundry",
+        "description": "wash colored as well as whites",
+        "done": false,
+        "due_date": null
+    }
+]

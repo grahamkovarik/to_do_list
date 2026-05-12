@@ -1,9 +1,91 @@
-[
-    {
-        "id": 1,
-        "title": "do laundry",
-        "description": "wash colored as well as whites",
-        "done": false,
-        "due_date": null
+#this is a to do list
+
+import json
+from pathlib import Path
+from typing import List, Dict
+
+FILE_NAME = "tasks.json"
+
+
+def load_tasks() -> List[Dict]:
+    path = Path(FILE_NAME)
+    if not path.exists():
+        return []
+    try:
+        with open(path, 'r', encoding='utf-8') as file:
+            return json.load(file)
+    except Exception:
+        print("Error reading tasks file. Starting fresh.")
+        return []
+
+
+def save_tasks(tasks: List[Dict]) -> None:
+    try:
+        with open(FILE_NAME, 'w', encoding='utf-8') as file:
+            json.dump(tasks, file, indent=4)
+    except Exception as e:
+        print(f"Error saving tasks: {e}")
+
+
+def add_task(tasks: List[Dict]):
+    title = input("Enter task title: ").strip()
+    if not title:
+        print("Task title cannot be empty!")
+        return
+
+    description = input("Enter description (optional): ").strip()
+
+    task = {
+        "id": len(tasks) + 1,
+        "title": title,
+        "description": description,
+        "done": False,
+        "due_date": None
     }
-]
+
+    tasks.append(task)
+    save_tasks(tasks)
+    print(f"✅ Task added: {title}")
+
+
+def list_tasks(tasks: List[Dict]):
+    if not tasks:
+        print("No tasks yet!")
+        return
+
+    print("\n=== Your Tasks ===")
+    for task in tasks:
+        status = "✅" if task["done"] else "⭕"
+        due = f" (Due: {task['due_date']})" if task.get("due_date") else ""
+        print(f"{task['id']}. {status} {task['title']}{due}")
+        if task.get("description"):
+            print(f"   {task['description']}")
+    print("==================\n")
+
+
+def main():
+    tasks = load_tasks()
+    print("✅ To-Do List App Started!\n")
+
+    while True:
+        print("What would you like to do?")
+        print("1. Add a new task")
+        print("2. List all tasks")
+        print("3. Exit")
+        print("-" * 30)
+
+        choice = input("Enter your choice (1-3): ").strip()
+
+        if choice == "1":
+            add_task(tasks)
+        elif choice == "2":
+            list_tasks(tasks)
+        elif choice == "3":
+            print("👋 Goodbye!")
+            break
+        else:
+            print("Invalid choice. Please try again.\n")
+
+
+if __name__ == "__main__":
+    main()
